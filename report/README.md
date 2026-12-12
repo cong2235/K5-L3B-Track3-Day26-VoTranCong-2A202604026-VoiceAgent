@@ -17,7 +17,7 @@ Link video: https://drive.google.com/file/d/1yXL7pKoEtT5c1qjFqiRbEdGn48FacMiM/vi
 
 | Công cụ | Dùng cho phần nào |
 | --- | --- |
-| Claude Code (Claude Opus 5.5) | Cài môi trường; viết code provider Bedrock, bonus C (observer latency, lệnh `voice-agent latency`), sửa lỗi UTF-8 của `voice-agent run`, cùng các test tương ứng |
+| Claude Code (Claude Opus 5.5) | Cài môi trường; viết code provider Bedrock, bonus C (observer latency, lệnh `voice-agent latency`), bonus A (retrieval embedding và quét ngưỡng), sửa lỗi UTF-8 của `voice-agent run`, cùng các test tương ứng |
 | Claude Code (Claude Opus 5.5) | Viết lại `knowledge/faq.md` từ tài liệu của repo lab; viết bộ `eval/questions.json`; sửa system prompt và mô tả tool để buộc gọi `search_knowledge` |
 | Claude Code (Claude Opus 5.5) | Đọc transcript và log thật trong `logs/`, tính thống kê; soạn `ARCHITECTURE.md`, `docs/EVALUATION.md` từ các số đo đó |
 

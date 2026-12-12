@@ -12,6 +12,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
+KB_RETRIEVALS = ("keyword", "embedding")
 LLM_PROVIDERS = ("openai", "anthropic", "bedrock")
 STT_PROVIDERS = ("openai", "deepgram")
 TTS_PROVIDERS = ("openai", "cartesia")
@@ -53,6 +54,8 @@ class AgentConfig:
     knowledge_path: Path = PROJECT_ROOT / "knowledge" / "faq.md"
     kb_top_k: int = 3
     kb_min_score: float = 0.2
+    kb_retrieval: str = "keyword"
+    kb_embedding_model: str = "text-embedding-3-small"
 
     llm_provider: str = "openai"
     llm_model: str = ""
@@ -102,7 +105,10 @@ class AgentConfig:
         _check_range(errors, "VAD_CONFIDENCE", self.vad_confidence, 0.0, 1.0)
         _check_range(errors, "KB_TOP_K", self.kb_top_k, 1, 20)
         _check_range(errors, "KB_MIN_SCORE", self.kb_min_score, 0.0, 1.0)
+        _check_choice(errors, "KB_RETRIEVAL", self.kb_retrieval, KB_RETRIEVALS)
 
+        if self.kb_retrieval == "embedding" and not self.api_key("openai").strip():
+            errors.append("KB_RETRIEVAL=embedding cần OPENAI_API_KEY để gọi model embedding")
         if not self.agent_name.strip():
             errors.append("AGENT_NAME không được để trống")
         if not self.knowledge_path.is_file():
@@ -133,6 +139,7 @@ class AgentConfig:
             "allow_interruptions": self.allow_interruptions,
             "kb_top_k": self.kb_top_k,
             "kb_min_score": self.kb_min_score,
+            "kb_retrieval": self.kb_retrieval,
         }
 
     def summary(self) -> dict[str, str]:
@@ -181,6 +188,9 @@ def load_config(env: Mapping[str, str] | None = None) -> AgentConfig:
         knowledge_path=knowledge,
         kb_top_k=_parse(errors, "KB_TOP_K", get("KB_TOP_K", "3"), int),
         kb_min_score=_parse(errors, "KB_MIN_SCORE", get("KB_MIN_SCORE", "0.2"), float),
+        kb_retrieval=get("KB_RETRIEVAL", "keyword").lower() or "keyword",
+        kb_embedding_model=get("KB_EMBEDDING_MODEL", "text-embedding-3-small")
+        or "text-embedding-3-small",
         llm_provider=get("LLM_PROVIDER", "openai").lower() or "openai",
         llm_model=get("LLM_MODEL"),
         llm_base_url=get("LLM_BASE_URL"),

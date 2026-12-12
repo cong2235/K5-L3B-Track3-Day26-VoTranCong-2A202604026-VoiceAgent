@@ -67,7 +67,17 @@ hơn với voice agent vì bot từ chối một câu nó trả lời được.
 - "điểm lab day 25 của em được mấy" (ngoài phạm vi): khớp nhầm mục chấm điểm với điểm 0.22. LLM
   vẫn phải nhận ra kết quả không trả lời đúng câu hỏi (quy tắc 4 của system prompt).
 
-Hướng sửa gốc là retrieval bằng embedding (bài nâng cao A).
+Hướng sửa gốc dự kiến là retrieval bằng embedding (bài nâng cao A). Kết quả thử
+(`KB_RETRIEVAL=embedding`, `text-embedding-3-small`, cùng 33 câu, đo ngày 2026-12-12):
+
+| KB_MIN_SCORE | 0.2 | 0.25 | 0.3 | 0.35 | 0.4 | 0.45 | 0.5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Embedding thuần | 58% | 58% | 61% | 67% | 64% | **70%** | 55% |
+
+Trước/sau: từ khoá 91% → embedding tốt nhất 70%; trộn 0.7 từ khoá + 0.3 embedding đạt 88%.
+Ở ngưỡng 0, top-1 của câu trong phạm vi có cosine thấp nhất 0.354 (trung bình 0.524), trong khi
+câu ngoài phạm vi cao nhất 0.531, nên không ngưỡng nào tách được hai nhóm. 8 câu sai top-1, phần
+lớn là câu không dấu hoặc lỗi STT ("Hạm chốt nội bài…"). Vì vậy cấu hình chốt giữ từ khoá.
 
 ## 2. Kết quả bằng giọng nói
 

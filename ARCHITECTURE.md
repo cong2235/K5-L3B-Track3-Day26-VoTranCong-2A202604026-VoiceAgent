@@ -118,6 +118,27 @@ streaming (Deepgram) hoặc mô hình speech-to-speech.
 khác biệt dưới khoảng 1 s nằm trong nhiễu. Các lượt chờ chốt lượt 7–8 s xuất hiện ở nhiều cấu
 hình, làm trung bình lệch lên, vì vậy bảng ghi kèm trung vị.
 
+### Bài nâng cao A: retrieval bằng embedding (thử, không chọn)
+
+`src/voice_agent/embedding.py` thêm `EmbeddingKnowledgeBase`, giữ nguyên interface
+`search(query, top_k, min_score) -> list[Hit]`: mỗi mục nhúng từ "câu hỏi + câu trả lời" bằng
+OpenAI `text-embedding-3-small`, điểm là cosine, vector cache ra `.cache/` (gitignore) theo
+sha256 nên chạy lại không gọi API. Bật bằng `KB_RETRIEVAL=embedding`; test ở
+`tests/test_embedding.py` dùng embedder giả, không gọi mạng.
+
+Đo trên cùng 33 câu `eval/questions.json` (chi tiết ở `docs/EVALUATION.md` mục 1):
+
+| Retrieval | Ngưỡng tốt nhất | Accuracy |
+| --- | --- | ---: |
+| Từ khoá + IDF (chốt) | 0.2 | 91% (30/33) |
+| Embedding thuần | 0.45 | 70% (23/33) |
+| Kết hợp 0.7 từ khoá + 0.3 embedding (chỉ thử bằng script) | 0.25 | 88% (29/33) |
+
+Embedding kém hơn vì hai lý do đo được: câu không dấu ("diem thuong toi da la bao nhieu") bị xếp
+nhầm, và câu ngoài phạm vi có cosine tới 0.53, cao hơn câu trong phạm vi thấp nhất (0.35), nên
+không có ngưỡng nào tách sạch. Heading của KB đã được làm giàu từ đồng nghĩa ở CP3, nên từ khoá
+không còn yếu ở chỗ embedding vốn mạnh. Giữ `KB_RETRIEVAL=keyword` làm mặc định.
+
 ## 5. Failure policy
 
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |

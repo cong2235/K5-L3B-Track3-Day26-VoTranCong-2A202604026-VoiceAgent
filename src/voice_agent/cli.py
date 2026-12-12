@@ -9,8 +9,8 @@ import subprocess
 import sys
 
 from .config import PROJECT_ROOT, ConfigError, load_config
+from .embedding import load_knowledge
 from .evaluation import accuracy, load_cases, run_eval
-from .knowledge import KnowledgeBase
 from .latency import expand_paths, load_session, summarize
 from .tools import search_knowledge
 
@@ -36,7 +36,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         for key, value in cfg.summary().items():
             print(f"  {key:<18} {value}")
         cfg.validate()
-        kb = KnowledgeBase.from_file(cfg.knowledge_path)
+        kb = load_knowledge(cfg)
     except (ConfigError, ValueError) as exc:
         print(f"\n✗ {exc}")
         return 1
@@ -98,7 +98,7 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
 
 def cmd_ask(args: argparse.Namespace) -> int:
     cfg = load_config()
-    kb = KnowledgeBase.from_file(cfg.knowledge_path)
+    kb = load_knowledge(cfg)
     result = search_knowledge(kb, cfg, " ".join(args.question))
     if not result["found"]:
         print("found=false → agent sẽ trả lời: chưa có thông tin trong tài liệu.")
@@ -110,7 +110,7 @@ def cmd_ask(args: argparse.Namespace) -> int:
 
 def cmd_eval(args: argparse.Namespace) -> int:
     cfg = load_config()
-    kb = KnowledgeBase.from_file(cfg.knowledge_path)
+    kb = load_knowledge(cfg)
     results = run_eval(kb, cfg, load_cases(args.path))
     for r in results:
         mark = "✓" if r.passed else "✗"
@@ -211,7 +211,7 @@ def submission_checks() -> list[tuple[str, bool, str]]:
 
     try:
         cfg = load_config()
-        kb = KnowledgeBase.from_file(cfg.knowledge_path)
+        kb = load_knowledge(cfg)
         checks.append(
             (
                 f"Knowledge base ≥ {MIN_KB_ENTRIES} mục",
