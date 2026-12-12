@@ -131,7 +131,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         return 1
     cmd = [sys.executable, "-m", "voice_agent.bot", "--host", args.host, "--port", str(args.port)]
     print(f"→ Mở trình duyệt: http://localhost:{args.port}/client  (Ctrl+C để dừng)")
-    return subprocess.call(cmd, env=os.environ.copy())
+    env = os.environ.copy()
+    # Banner Pipecat in ký tự khung: pipe/console cp125x trên Windows crash nếu không ép UTF-8.
+    env.setdefault("PYTHONIOENCODING", "utf-8")
+    return subprocess.call(cmd, env=env)
 
 
 def _config_label(config: dict) -> str:

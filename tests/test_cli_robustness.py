@@ -40,3 +40,15 @@ def test_cli_output_survives_non_utf8_console(tmp_path):
     )
     assert b"UnicodeEncodeError" not in proc.stderr, proc.stderr.decode("utf-8", "replace")
     assert proc.returncode == 0
+
+
+def test_run_forces_utf8_for_bot_subprocess(monkeypatch):
+    """`voice-agent run` bị pipe/redirect trên Windows: bot con phải in được banner Pipecat."""
+    from voice_agent import cli
+
+    captured = {}
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-a-real-key")
+    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
+    monkeypatch.setattr(cli.subprocess, "call", lambda cmd, env: captured.update(env=env) or 0)
+    assert cli.main(["run", "--port", "7999"]) == 0
+    assert captured["env"]["PYTHONIOENCODING"] == "utf-8"

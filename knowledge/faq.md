@@ -40,7 +40,7 @@ Có năm bài: retrieval bằng embedding, thêm tool thứ hai, đo latency t�
 ## Những lỗi vi phạm nào bị trừ điểm, mất điểm nặng?
 Commit API key hoặc file env thì mất toàn bộ điểm chất lượng repo. Số liệu hoặc transcript bịa đặt thì mất điểm các mục dùng số liệu đó. Đặt sai tên repo bị trừ 5 điểm. Không có link video hoặc link không mở được thì mất điểm demo.
 
-## Có được dùng AI như ChatGPT hay Claude để làm bài không, có bị tính là gian lận không?
+## Có được dùng AI như ChatGPT, GPT hay Claude để làm bài không, có bị tính là gian lận không?
 Được dùng AI để viết code và tài liệu, nhưng phải khai báo công cụ nào, dùng cho phần nào trong report README, và phải giải thích được mọi phần mình nộp. Số liệu latency, transcript và kết quả đánh giá bắt buộc phải đo thật.
 
 ## Có được chép, copy bài mẫu hoặc bài của bạn cùng lớp, nhóm khác không?
