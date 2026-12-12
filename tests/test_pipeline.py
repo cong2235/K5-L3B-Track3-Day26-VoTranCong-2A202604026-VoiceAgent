@@ -40,6 +40,12 @@ def test_bot_module_imports():
             "AnthropicLLMService",
             "CartesiaTTSService",
         ),
+        (
+            {"LLM_PROVIDER": "bedrock", "AWS_BEARER_TOKEN_BEDROCK": "ABSK-test"},
+            "OpenAISTTService",
+            "AWSBedrockLLMService",
+            "OpenAIRealtimeTTSService",
+        ),
     ],
 )
 def test_service_factory(base_env, overrides, stt_cls, llm_cls, tts_cls):

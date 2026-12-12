@@ -71,6 +71,10 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
             "https://api.anthropic.com/v1/models",
             {"x-api-key": key, "anthropic-version": "2023-06-01"},
         ),
+        "bedrock": (
+            f"https://bedrock.{cfg.aws_region}.amazonaws.com/inference-profiles?maxResults=1",
+            {"Authorization": f"Bearer {key}"},
+        ),
         "deepgram": ("https://api.deepgram.com/v1/projects", {"Authorization": f"Token {key}"}),
         "cartesia": (
             "https://api.cartesia.ai/voices",

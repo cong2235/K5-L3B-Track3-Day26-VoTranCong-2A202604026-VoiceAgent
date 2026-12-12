@@ -19,6 +19,18 @@ def test_missing_key_for_selected_provider_is_reported(base_env):
         load_config(env).validate()
 
 
+def test_bedrock_needs_bearer_token_and_defaults_to_claude(base_env):
+    env = {**base_env, "LLM_PROVIDER": "bedrock"}
+    with pytest.raises(ConfigError, match="AWS_BEARER_TOKEN_BEDROCK"):
+        load_config(env).validate()
+    cfg = load_config({**env, "AWS_BEARER_TOKEN_BEDROCK": "ABSK-test-not-a-real-key"})
+    cfg.validate()
+    assert cfg.required_providers() == {"bedrock", "openai"}
+    assert "claude" in cfg.model_for("llm")
+    assert cfg.aws_region == "ap-southeast-2"
+    assert "ABSK-test-not-a-real-key" not in str(cfg.summary())
+
+
 def test_placeholder_key_counts_as_missing(base_env):
     env = {**base_env, "OPENAI_API_KEY": "sk-replace_me"}
     with pytest.raises(ConfigError, match="OPENAI_API_KEY"):

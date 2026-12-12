@@ -7,9 +7,10 @@ Constructor của Pipecat không mở kết nối mạng, nên test được v�
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
-from .config import AgentConfig
+from .config import API_KEY_ENV, AgentConfig
 
 
 def _language(code: str):
@@ -65,6 +66,16 @@ def build_llm(cfg: AgentConfig, system_instruction: str):
         return AnthropicLLMService(
             api_key=cfg.api_key("anthropic"),
             settings=AnthropicLLMService.Settings(**common),
+        )
+    if cfg.llm_provider == "bedrock":
+        from pipecat.services.aws.llm import AWSBedrockLLMService
+
+        # Bedrock API key là bearer token; botocore chỉ đọc nó từ biến môi trường.
+        if cfg.api_key("bedrock"):
+            os.environ.setdefault(API_KEY_ENV["bedrock"], cfg.api_key("bedrock"))
+        return AWSBedrockLLMService(
+            aws_region=cfg.aws_region,
+            settings=AWSBedrockLLMService.Settings(**common),
         )
     raise ValueError(f"LLM provider không hỗ trợ: {cfg.llm_provider}")
 
