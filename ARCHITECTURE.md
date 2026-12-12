@@ -36,7 +36,7 @@ chung (giá vàng, thời tiết, định nghĩa khái niệm) → từ chối l
 | LLM | TODO | TODO | TODO |
 | TTS | TODO | TODO | TODO |
 | VAD / turn-taking | TODO | TODO | TODO |
-| Knowledge base | TODO (số mục, nguồn) | `KB_TOP_K`, `KB_MIN_SCORE` | TODO |
+| Knowledge base | 24 mục, viết lại từ README/RULES/RUBRIC/SUBMISSION/CHECKPOINTS của repo lab | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | 0.2 cho accuracy cao nhất khi quét 0.1–0.4 (90% trên 30 câu); top-3 chứa mục đúng ở 23/24 câu trong phạm vi (xem `docs/EVALUATION.md` mục 1) |
 
 ## 3. Grounding và an toàn
 

@@ -45,3 +45,11 @@ def test_example_submission_stays_correct(base_env):
     assert accuracy(run_eval(kb, cfg, cases)) == 1.0
     for doc in ("ARCHITECTURE.example.md", "EVALUATION.example.md"):
         assert "TODO" not in (examples / doc).read_text(encoding="utf-8")
+
+
+def test_eval_covers_every_knowledge_entry(base_env):
+    """Mỗi mục KB có ít nhất một câu eval, để retrieval accuracy phản ánh toàn bộ tài liệu."""
+    kb = KnowledgeBase.from_file(ROOT / "knowledge" / "faq.md")
+    expected = {c.expect for c in load_cases(EVAL_PATH) if c.expect is not None}
+    missing = [e.question for e in kb.entries if e.question not in expected]
+    assert not missing, f"Mục KB chưa có câu eval: {missing}"
