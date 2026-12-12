@@ -2,9 +2,9 @@
 
 ## Người nộp
 
-- Họ tên và MSSV (hoặc tên nhóm):
-- Lớp (L3A / L3B):
-- Domain đã chọn:
+- Họ tên và MSSV (hoặc tên nhóm): Vo Tran Cong — 2A202604026
+- Lớp (L3A / L3B): L3B
+- Domain đã chọn: Trợ giảng Lab 26, hỏi đáp quy định, cách làm và cách nộp bài lab Day 26 (nguồn: tài liệu của repo lab)
 
 ## Video demo
 

@@ -16,7 +16,17 @@ Mic ─► WebRTC ─► VAD ─► STT ─► LLM ◄──► search_knowledge
 Loa ◄── WebRTC ◄──────── TTS ◄──┘
 ```
 
-TODO: domain đã chọn, người dùng mục tiêu, phạm vi câu hỏi agent được trả lời.
+**Domain:** "Trợ giảng Lab 26", trả lời câu hỏi về quy định, cách làm và cách nộp bài lab Day 26.
+Nguồn là tài liệu thật của chính repo lab: `README.md`, `RULES.md`, `RUBRIC.md`, `SUBMISSION.md`,
+`CHECKPOINTS.md`, viết lại thành 24 mục trong `knowledge/faq.md`.
+
+**Người dùng mục tiêu:** học viên K5 Track 3 đang làm lab, hỏi nhanh bằng giọng nói trong lúc làm bài.
+
+**Phạm vi:** hạn nộp và nộp muộn, hình thức cá nhân hay nhóm, đặt tên repo, nộp LMS, video demo,
+thang điểm, bonus, lỗi bị trừ điểm, quy định dùng AI và sao chép, xử lý lộ API key, cài đặt,
+checkpoint, yêu cầu KB, eval, tuning, `submission-check`, và các sự cố thường gặp (cắt lời, tiếng
+vọng loa, micro). **Ngoài phạm vi:** điểm số cá nhân, học phí, lịch thi, các lab khác, kiến thức
+chung (giá vàng, thời tiết, định nghĩa khái niệm) → từ chối lịch sự và gợi ý một chủ đề trong tài liệu.
 
 ## 2. Thành phần và cấu hình chốt
 
