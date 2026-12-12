@@ -17,6 +17,12 @@ Link video: <dán link Google Drive vào đây>
 
 | Công cụ | Dùng cho phần nào |
 | --- | --- |
-| | |
+| Claude Code (Claude Opus 5.5) | Cài môi trường; viết code provider Bedrock, bonus C (observer latency, lệnh `voice-agent latency`), sửa lỗi UTF-8 của `voice-agent run`, cùng các test tương ứng |
+| Claude Code (Claude Opus 5.5) | Viết lại `knowledge/faq.md` từ tài liệu của repo lab; viết bộ `eval/questions.json`; sửa system prompt và mô tả tool để buộc gọi `search_knowledge` |
+| Claude Code (Claude Opus 5.5) | Đọc transcript và log thật trong `logs/`, tính thống kê; soạn `ARCHITECTURE.md`, `docs/EVALUATION.md` từ các số đo đó |
+
+Phần tự làm: chọn hướng đi, chạy bot và hỏi bằng giọng nói ở mọi lần đo (CP1, CP4, CP5), quay
+video demo. Mọi số latency, transcript và kết quả đánh giá đều lấy từ các lần chạy thật đó, không
+do AI tạo ra.
 
 Không dùng AI thì ghi "Không sử dụng".

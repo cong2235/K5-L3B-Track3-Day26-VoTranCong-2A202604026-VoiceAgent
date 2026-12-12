@@ -36,7 +36,7 @@ chung (giá vàng, thời tiết, định nghĩa khái niệm) → từ chối l
 | LLM | OpenAI `gpt-4.1-mini` | `temperature=0.3`, `max_tokens=300` | Ở CP4, phần phản hồi (sau khi chốt lượt) TB 2.62 s so với 3.42 s của Claude Haiku 4.5 qua Bedrock (đã bỏ lượt khởi động nguội 17 s). Haiku còn thêm ý không có trong tài liệu ("nếu có lý do chính đáng"). Bedrock vẫn dùng được qua `LLM_PROVIDER=bedrock` |
 | TTS | OpenAI `gpt-realtime-2.1-mini` | `voice=marin`, `speed=1.0` | TTFB TB 0.84 s (CP1), giọng Việt nghe rõ. Lần mở kết nối đầu mỗi phiên hay bị timeout (mục 5) |
 | VAD / turn-taking | Silero VAD + smart-turn của Pipecat | `VAD_STOP_SECS=0.2`, `VAD_CONFIDENCE=0.7`, `ALLOW_INTERRUPTIONS=true` | 0.6 làm latency TB tăng từ 4.26 s lên 8.01 s mà không giảm rõ số lần bị cắt lời (mục 4). Cho phép ngắt lời vì có dùng tai nghe |
-| Knowledge base | 24 mục, viết lại từ README/RULES/RUBRIC/SUBMISSION/CHECKPOINTS của repo lab | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | 0.2 cho accuracy cao nhất khi quét 0.1–0.4 (90% trên 30 câu); top-3 chứa mục đúng ở 23/24 câu trong phạm vi (xem `docs/EVALUATION.md` mục 1) |
+| Knowledge base | 24 mục, viết lại từ README/RULES/RUBRIC/SUBMISSION/CHECKPOINTS của repo lab | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | 0.2 cho accuracy cao nhất khi quét 0.1–0.4 (91% trên 33 câu); top-3 chứa mục đúng ở 26/27 câu trong phạm vi (xem `docs/EVALUATION.md` mục 1) |
 
 ## 3. Grounding và an toàn
 
