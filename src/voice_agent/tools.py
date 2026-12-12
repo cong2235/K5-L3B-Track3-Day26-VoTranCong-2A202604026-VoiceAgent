@@ -48,10 +48,14 @@ def knowledge_tool_schema():
     )
 
 
-def make_knowledge_handler(kb: KnowledgeBase, cfg: AgentConfig):
+def make_knowledge_handler(kb: KnowledgeBase, cfg: AgentConfig, on_result=None):
+    """``on_result(result)`` (tuỳ chọn) được gọi sau mỗi lần tìm, ví dụ để ghi transcript."""
+
     async def handler(params) -> None:
         query = str(params.arguments.get("query", ""))
         result = search_knowledge(kb, cfg, query)
+        if on_result is not None:
+            on_result(result)
         logger.info(
             "tool={} query={!r} found={} top_score={}",
             SEARCH_KNOWLEDGE,

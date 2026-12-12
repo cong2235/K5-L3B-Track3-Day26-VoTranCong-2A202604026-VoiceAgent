@@ -31,6 +31,7 @@ from pipecat.workers.runner import WorkerRunner
 
 from .config import AgentConfig, load_config
 from .knowledge import KnowledgeBase
+from .latency import make_latency_observer
 from .prompts import build_system_prompt
 from .services import build_llm, build_stt, build_tts, build_vad
 from .tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handler
@@ -42,11 +43,23 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: A
     transcript = TranscriptLogger(session_id)
     kb = KnowledgeBase.from_file(cfg.knowledge_path)
     logger.info("Session {} | KB {} mục | {}", session_id, len(kb), cfg.summary())
+    transcript.event("session", config=cfg.log_summary())
 
     stt = build_stt(cfg)
     llm = build_llm(cfg, build_system_prompt(cfg))
     tts = build_tts(cfg)
-    llm.register_function(SEARCH_KNOWLEDGE, make_knowledge_handler(kb, cfg))
+
+    def log_tool(result: dict) -> None:
+        top = result["results"][0] if result["results"] else None
+        transcript.event(
+            "tool",
+            query=result.get("query", ""),
+            found=result["found"],
+            top=top["question"] if top else None,
+            top_score=top["score"] if top else None,
+        )
+
+    llm.register_function(SEARCH_KNOWLEDGE, make_knowledge_handler(kb, cfg, on_result=log_tool))
 
     context = LLMContext(tools=ToolsSchema(standard_tools=[knowledge_tool_schema()]))
     user_aggregator, assistant_aggregator = LLMContextAggregatorPair(
@@ -70,8 +83,14 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: A
         ]
     )
 
+    def log_latency(record: dict) -> None:
+        logger.info("Turn latency {latency_s:.2f}s (vad {vad_wait_s:.2f}s)", **record)
+        transcript.event("latency", **record)
+
     worker = PipelineWorker(
         pipeline,
+        # Bonus C: đo latency từng lượt (ngừng nói -> bot phát âm thanh), ghi vào transcript.
+        observers=[make_latency_observer(log_latency)],
         # enable_metrics: log TTFB/processing time của STT, LLM, TTS -> dùng cho bảng latency.
         params=PipelineParams(enable_metrics=True, enable_usage_metrics=True),
     )

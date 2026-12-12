@@ -40,8 +40,31 @@ chung (giá vàng, thời tiết, định nghĩa khái niệm) → từ chối l
 
 ## 3. Grounding và an toàn
 
-TODO: system prompt bắt buộc điều gì; khi nào gọi tool; xử lý `found=false`; cách tránh
-LLM trả lời ngoài tài liệu; thông tin nào không ghi vào log.
+System prompt (`src/voice_agent/prompts.py`) bắt buộc:
+
+1. **Không có kiến thức riêng.** Nguồn duy nhất là tool `search_knowledge`. Mọi lượt hỏi hoặc
+   nhờ việc (trừ chào hỏi, cảm ơn, tạm biệt) đều phải gọi tool trước, kể cả câu định nghĩa kiểu
+   "X là gì", và không được trả lời, từ chối hay hỏi lại trước khi có kết quả tool.
+2. **Chỉ dùng `results` của tool.** Khi `found=false`, hoặc kết quả không thật sự trả lời đúng
+   điều được hỏi (ví dụ hỏi "điểm của em" nhưng tìm ra "thang điểm"), bot nói câu cố định "Xin
+   lỗi, mình chưa có thông tin này trong tài liệu." rồi gợi ý một chủ đề có trong tài liệu.
+3. **Viết để đọc thành tiếng.** Không markdown, emoji, bảng, gạch đầu dòng; tối đa 3 câu ngắn.
+4. **Văn bản đến từ STT nên có thể sai.** Bot tìm theo ý gần nhất; chỉ xin nói lại khi câu vô
+   nghĩa, bị cụt hoặc không phải tiếng Việt. Ở CP1, STT từng sinh chữ Ả Rập, Nhật, Hàn từ tiếng ồn.
+
+Persona (`AGENT_PERSONA`) giới hạn phạm vi vào quy định và cách làm lab Day 26. Tool trả về
+top-3 mục có điểm ≥ `KB_MIN_SCORE`. Dưới ngưỡng thì `found=false`, `results` rỗng, nên LLM
+không có dữ liệu để bịa.
+
+**Đã đo** (gửi text thẳng tới Bedrock Claude Haiku 4.5, 10 câu cố định): prompt gốc chỉ gọi tool
+3/10 lần. Bot trả lời "Voice agent là gì?" bằng kiến thức riêng và từ chối câu "Có được dùng
+ChatGPT không?" dù tài liệu có câu trả lời. Prompt mới gọi tool ở cả 7/7 câu trong hoặc gần phạm
+vi. 3 câu rõ ràng ngoài phạm vi (giá vàng, thời tiết, điểm cá nhân) bị từ chối thẳng, không bịa,
+đỡ được một lượt gọi LLM.
+
+**Không ghi vào log:** audio, API key (`log_summary()` không có key, kể cả dạng đã che), thông
+tin cá nhân. Transcript (`logs/`, đã gitignore) chỉ chứa lời thoại, cấu hình phiên, lần gọi tool
+(query, found, mục đầu, điểm) và latency từng lượt. `docs/EVALUATION.md` chỉ trích đoạn.
 
 ## 4. Thí nghiệm tuning
 
@@ -69,4 +92,21 @@ Kết luận cấu hình chốt và trade-off: TODO
 
 ## 6. Reproducibility
 
-TODO: phiên bản Python, `pipecat-ai`, model, lệnh chạy, phần cứng/mạng khi đo latency.
+| Mục | Giá trị |
+| --- | --- |
+| Python | 3.12.13 (CPython do uv cài; README khuyên dùng 3.11–3.13 vì `onnxruntime`) |
+| Thư viện chính | `pipecat-ai` 1.18.0 (extras `openai, anthropic, aws, deepgram, cartesia, runner, silero, webrtc`), `onnxruntime` 1.32.0 |
+| Model | STT `gpt-4o-transcribe`; TTS `gpt-realtime-2.1-mini`; LLM Claude Haiku 4.5 qua Bedrock (`global.anthropic.claude-haiku-4-5-20251001-v1:0`, region `ap-southeast-2`) hoặc OpenAI `gpt-4.1-mini` |
+| Máy đo | Laptop AMD Ryzen 5 5500U, 8 GB RAM, Windows 11 Pro, Wi-Fi; Chrome tại `localhost:7860/client`, tai nghe |
+| Mạng | Kết nối dân dụng ở Việt Nam; Bedrock chạy ở Sydney (`ap-southeast-2`), OpenAI qua endpoint công khai |
+
+Lệnh tái lập:
+
+```powershell
+uv venv --python 3.12 --seed .venv; .\.venv\Scripts\Activate.ps1
+uv pip install -e ".[dev]"           # hoặc: python -m pip install -e ".[dev]"
+Copy-Item .env.example .env          # điền OPENAI_API_KEY (+ AWS_BEARER_TOKEN_BEDROCK nếu dùng Bedrock)
+ruff check . ; pytest -q ; voice-agent eval
+voice-agent run                      # mở http://localhost:7860/client
+voice-agent latency --by-config      # latency TB/p90 theo cấu hình, từ logs/transcript-*.jsonl
+```

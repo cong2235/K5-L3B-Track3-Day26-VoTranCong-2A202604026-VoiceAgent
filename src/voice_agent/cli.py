@@ -1,4 +1,4 @@
-"""CLI: voice-agent {check, ask, eval, run, submission-check}."""
+"""CLI: voice-agent {check, ask, eval, run, latency, submission-check}."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import sys
 from .config import PROJECT_ROOT, ConfigError, load_config
 from .evaluation import accuracy, load_cases, run_eval
 from .knowledge import KnowledgeBase
+from .latency import expand_paths, load_session, summarize
 from .tools import search_knowledge
 
 EVAL_PATH = PROJECT_ROOT / "eval" / "questions.json"
@@ -133,6 +134,50 @@ def cmd_run(args: argparse.Namespace) -> int:
     return subprocess.call(cmd, env=os.environ.copy())
 
 
+def _config_label(config: dict) -> str:
+    if not config:
+        return "(không ghi cấu hình)"
+    keys = ("llm", "vad_stop_secs", "llm_max_tokens", "kb_top_k", "tts_voice", "tts_speed")
+    return " ".join(f"{k}={config[k]}" for k in keys if k in config)
+
+
+def _stats_line(name: str, stats: dict, extra: str = "") -> str:
+    if not stats.get("n"):
+        return f"{name:<10} n=0  (chưa có lượt nào đo được){extra}"
+    return (
+        f"{name:<10} n={stats['n']:<3} TB={stats['mean']:.2f}s  p50={stats['p50']:.2f}s  "
+        f"p90={stats['p90']:.2f}s  max={stats['max']:.2f}s  "
+        f"[vad {stats['vad_wait']:.2f} + turn {stats['turn_wait']:.2f} + "
+        f"phản hồi {stats['response']:.2f}]{extra}"
+    )
+
+
+def cmd_latency(args: argparse.Namespace) -> int:
+    """Bonus C: thống kê latency từ transcript (ngừng nói -> bot phát âm thanh đầu tiên)."""
+    paths = expand_paths(args.paths)
+    if not paths:
+        print(f"✗ Không thấy file transcript nào khớp: {' '.join(args.paths)}")
+        return 1
+    sessions = [load_session(p) for p in paths]
+    every: list[dict] = []
+    groups: dict[str, list[dict]] = {}
+    for s in sessions:
+        every.extend(s["latencies"])
+        groups.setdefault(_config_label(s["config"]), []).extend(s["latencies"])
+        if not args.by_config:
+            extra = f"  bot bị ngắt {s['interrupted']}/{s['user_turns']} lượt"
+            name = s["path"].stem.removeprefix("transcript-")
+            print(_stats_line(name, summarize(s["latencies"]), extra))
+            print(f"           {_config_label(s['config'])}")
+    if args.by_config:
+        for i, (label, records) in enumerate(groups.items()):
+            print(_stats_line(f"cấu hình {i}", summarize(records)))
+            print(f"           {label}")
+    print()
+    print(_stats_line("TỔNG", summarize(every)))
+    return 0
+
+
 def has_video_link(text: str) -> bool:
     """Có link file Google Drive không (chỉ kiểm tra dạng link, không kiểm tra quyền xem)."""
     return DRIVE_FILE_LINK.search(text) is not None
@@ -222,6 +267,14 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--host", default="localhost")
     run.add_argument("--port", type=int, default=7860)
     run.set_defaults(func=cmd_run)
+
+    lat = sub.add_parser("latency", help="Thống kê latency từng lượt từ transcript (TB, p90)")
+    lat.add_argument(
+        "paths", nargs="*", default=[str(PROJECT_ROOT / "logs" / "transcript-*.jsonl")],
+        help="File hoặc glob, mặc định logs/transcript-*.jsonl",
+    )
+    lat.add_argument("--by-config", action="store_true", help="Gộp các phiên cùng cấu hình")
+    lat.set_defaults(func=cmd_latency)
 
     sub.add_parser("submission-check", help="Checklist trước khi nộp bài").set_defaults(
         func=cmd_submission_check

@@ -118,6 +118,23 @@ class AgentConfig:
         if errors:
             raise ConfigError("Cấu hình không hợp lệ:\n  - " + "\n  - ".join(errors))
 
+    def log_summary(self) -> dict[str, object]:
+        """Tham số dùng để so sánh cấu hình giữa các phiên. Không chứa key."""
+        return {
+            "llm": f"{self.llm_provider}:{self.model_for('llm')}",
+            "llm_max_tokens": self.llm_max_tokens,
+            "llm_temperature": self.llm_temperature,
+            "stt": f"{self.stt_provider}:{self.model_for('stt')}",
+            "tts": f"{self.tts_provider}:{self.model_for('tts')}",
+            "tts_voice": self.tts_voice,
+            "tts_speed": self.tts_speed,
+            "vad_stop_secs": self.vad_stop_secs,
+            "vad_confidence": self.vad_confidence,
+            "allow_interruptions": self.allow_interruptions,
+            "kb_top_k": self.kb_top_k,
+            "kb_min_score": self.kb_min_score,
+        }
+
     def summary(self) -> dict[str, str]:
         """Bảng tóm tắt để in ra màn hình — key đã được che."""
         return {
