@@ -35,7 +35,7 @@ chung (giá vàng, thời tiết, định nghĩa khái niệm) → từ chối l
 | STT | OpenAI `gpt-4o-transcribe` | `AGENT_LANGUAGE=vi` | Dùng chung key OpenAI, TTFB TB 1.13 s (CP1). Nhận đúng ý đa số câu, kể cả khi sai chính tả ("Hạm chốt nội bài"); điểm yếu là sinh chữ nước ngoài từ tiếng ồn và đoạn ngập ngừng (xem `docs/EVALUATION.md`) |
 | LLM | OpenAI `gpt-4.1-mini` | `temperature=0.3`, `max_tokens=300` | Ở CP4, phần phản hồi (sau khi chốt lượt) TB 2.62 s so với 3.42 s của Claude Haiku 4.5 qua Bedrock (đã bỏ lượt khởi động nguội 17 s). Haiku còn thêm ý không có trong tài liệu ("nếu có lý do chính đáng"). Bedrock vẫn dùng được qua `LLM_PROVIDER=bedrock` |
 | TTS | OpenAI `gpt-realtime-2.1-mini` | `voice=marin`, `speed=1.0` | TTFB TB 0.84 s (CP1), giọng Việt nghe rõ. Lần mở kết nối đầu mỗi phiên hay bị timeout (mục 5) |
-| VAD / turn-taking | Silero VAD + smart-turn của Pipecat | `VAD_STOP_SECS=0.2`, `VAD_CONFIDENCE=0.7`, `ALLOW_INTERRUPTIONS=true` | 0.6 làm latency TB tăng từ 4.26 s lên 8.01 s mà không giảm rõ số lần bị cắt lời (mục 4). Cho phép ngắt lời vì có dùng tai nghe |
+| VAD / turn-taking | Silero VAD + smart-turn của Pipecat | `VAD_STOP_SECS=0.2`, `VAD_CONFIDENCE=0.7`, `ALLOW_INTERRUPTIONS=true` | 0.6 làm latency TB tăng từ 4.26 s lên 8.01 s mà không giảm rõ số lần bị cắt lời (mục 4). Cho phép ngắt lời để người dùng chen ngang được; đo không dùng tai nghe nên micro có thể thu lại tiếng loa (mục 5) |
 | Knowledge base | 24 mục, viết lại từ README/RULES/RUBRIC/SUBMISSION/CHECKPOINTS của repo lab | `KB_TOP_K=3`, `KB_MIN_SCORE=0.2` | 0.2 cho accuracy cao nhất khi quét 0.1–0.4 (91% trên 33 câu); top-3 chứa mục đúng ở 26/27 câu trong phạm vi (xem `docs/EVALUATION.md` mục 1) |
 
 ## 3. Grounding và an toàn
@@ -77,7 +77,7 @@ nói (`VADUserStoppedSpeakingFrame.timestamp - stop_secs`) và mốc bot phát �
 `voice-agent latency --by-config`.
 
 **Quy trình:** 2026-12-12, khoảng 19:56–20:08. Bốn bot chạy song song trên các cổng 7860–7863,
-mỗi bot một cấu hình. Cùng một người hỏi, đeo tai nghe, cùng 5 câu cố định: hạn chót; "cho em
+mỗi bot một cấu hình. Cùng một người hỏi, dùng loa và micro của laptop (không tai nghe), cùng 5 câu cố định: hạn chót; "cho em
 hỏi… ờ… chấm điểm thế nào" (cố ý ngập ngừng); dùng ChatGPT viết code; lỡ đẩy API key; giá vàng.
 Mỗi cấu hình chỉ đổi một tham số so với #0.
 
@@ -135,7 +135,7 @@ hình, làm trung bình lệch lên, vì vậy bảng ghi kèm trung vị.
 | Python | 3.12.13 (CPython do uv cài; README khuyên dùng 3.11–3.13 vì `onnxruntime`) |
 | Thư viện chính | `pipecat-ai` 1.18.0 (extras `openai, anthropic, aws, deepgram, cartesia, runner, silero, webrtc`), `onnxruntime` 1.32.0 |
 | Model | STT `gpt-4o-transcribe`; TTS `gpt-realtime-2.1-mini`; LLM Claude Haiku 4.5 qua Bedrock (`global.anthropic.claude-haiku-4-5-20251001-v1:0`, region `ap-southeast-2`) hoặc OpenAI `gpt-4.1-mini` |
-| Máy đo | Laptop AMD Ryzen 5 5500U, 8 GB RAM, Windows 11 Pro, Wi-Fi; Chrome tại `localhost:7860/client`, tai nghe |
+| Máy đo | Laptop AMD Ryzen 5 5500U, 8 GB RAM, Windows 11 Pro, Wi-Fi; Chrome tại `localhost:7860/client`, loa và micro laptop, không tai nghe |
 | Mạng | Kết nối dân dụng ở Việt Nam; Bedrock chạy ở Sydney (`ap-southeast-2`), OpenAI qua endpoint công khai |
 
 Lệnh tái lập:
